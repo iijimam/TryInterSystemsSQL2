@@ -44,6 +44,7 @@ Group by VisitDate,Symptom
 Order by VisitDate Desc
     """
     stmt=iris.sql.prepare(sql)
+    stmt.Stetement._SelectMode=1  # 表示形式をODBCモードに変更
     rset=stmt.execute()
 
     with open(outfile, "w", newline="", encoding="utf-8") as f:

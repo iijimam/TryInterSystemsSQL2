@@ -212,7 +212,7 @@ SQL文サンプル|Pythonスクリプトファイルサンプル
 
 ### (2) Embedded PythonでSQLを実行する
 
-#### SQL実行方法：引数無しの場合
+#### SQL実行方法：iris.sql.exec()
 
 Embedded Pythonが実行できる Pythonシェル上で、`iris.sql.exec()`を使用してSQLを実行し結果を出力します。
 
@@ -266,18 +266,19 @@ for reco in rset:
      print(iris.system.SQL.TOCHAR(reco[2],"YYYY-MM-DD"))
   ```
 
-#### SQL実行方法：引数有の場合
+#### SQL実行方法：iris.sql.prepare()
 
 `iris.sql.prepare()`を使用します。引数の置き換え文字として `?`（プレースホルダー）を使用します。
 
 ```python
 sql="""
-SELECT v.Patient,p.Name,TOCHAR(v.VisitDate,'YYYY-MM-DD')
+SELECT v.Patient,p.Name,v.VisitDate
 FROM Training.Visit v
 LEFT OUTER JOIN Training.Patient p ON p.PID=v.Patient
 WHERE v.Symptom=?
 """
 stmt=iris.sql.prepare(sql)
+stmt.Statement._SelectMode=1
 rset=stmt.execute('インフルエンザ')
 for reco in rset:
   print(reco)
