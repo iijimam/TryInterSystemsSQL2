@@ -13,8 +13,8 @@
   - [演習2：サーバー側コードの記述](#演習2サーバー側コードの記述)
     - [(1) 事前準備](#1-事前準備)
     - [(2) Embedded PythonでSQLを実行する](#2-embedded-pythonでsqlを実行する)
-      - [SQL実行方法：引数無しの場合](#sql実行方法引数無しの場合)
-      - [SQL実行方法：引数有の場合](#sql実行方法引数有の場合)
+      - [SQL実行方法：iris.sql.exec()](#sql実行方法irissqlexec)
+      - [SQL実行方法：iris.sql.prepare()](#sql実行方法irissqlprepare)
     - [(3) ストアド関数の作成](#3-ストアド関数の作成)
     - [(4) ストアドプロシージャの作成](#4-ストアドプロシージャの作成)
     - [(5)トリガの記述方法](#5トリガの記述方法)
@@ -239,14 +239,20 @@ rset=iris.sql.exec(sql)
 for reco in rset:
     print(reco)
 ```
+<div style="page-break-before: always;"></div>
+
+引数があるパタンは以下の通りです。
+```python
+import iris
+sql="SELECT * FROM Training.Patient WHERE PID=?"
+rset=iris.sql.exec(sql,'P0001')
+for reco in rset:
+    print(reco)
+```
 
 ここで、DOB（誕生日）の値が数値になっていることがわかります。
 
 これは、IRIS内では日付を内部数値して保持しているためです。
-
-
-<div style="page-break-before: always;"></div>
-
 
 表示形形式に変更する方法がいくつかありますのでそれぞれを試します。
 
@@ -266,9 +272,17 @@ for reco in rset:
      print(iris.system.SQL.TOCHAR(reco[2],"YYYY-MM-DD"))
   ```
 
+<div style="page-break-before: always;"></div>
+
 #### SQL実行方法：iris.sql.prepare()
 
 `iris.sql.prepare()`を使用します。引数の置き換え文字として `?`（プレースホルダー）を使用します。
+
+今回も`VisitDate`を結果で返します。
+
+`prepare()`の実行で生成されるインスタンスに含まれている `Statement._SelectMode` プロパティ値を使って、内部日付から表示日付に変換してみましょう。
+
+> `stmt.Statement._SelectMode=1` でモードを設定しています。
 
 ```python
 sql="""
